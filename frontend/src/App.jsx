@@ -66,8 +66,8 @@ function App() {
       });
       setStory(response.data.story);
     } catch (error) {
-      console.error("Error generating story:", error);
-      alert("Failed to generate story. Check backend logs.");
+      const detail = error.response?.data?.detail || "Failed to generate story. Please try again.";
+      setStory(`⚠️ ${detail}`);
     } finally {
       setIsGenerating(false);
     }

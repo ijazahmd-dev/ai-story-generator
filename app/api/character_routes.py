@@ -1,4 +1,5 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from google.genai import errors as genai_errors
 
 from app.schemas.character import CharacterCreate
 from app.services.character_service import (
@@ -8,7 +9,6 @@ from app.services.character_service import (
 )
 from app.schemas.story import StoryRequest
 from app.services.story_service import generate_story
-from fastapi import HTTPException
 
 router = APIRouter()
 
@@ -61,10 +61,26 @@ def generate_story_route(payload: StoryRequest):
 
     character = character[0]
 
-    story = generate_story(
-        name=character["name"],
-        details=character["details"]
-    )
+    try:
+        story = generate_story(
+            name=character["name"],
+            details=character["details"]
+        )
+    except genai_errors.ServerError as e:
+        raise HTTPException(
+            status_code=503,
+            detail="The AI model is currently under high demand. Please try again in a moment."
+        )
+    except genai_errors.ClientError as e:
+        raise HTTPException(
+            status_code=429,
+            detail="API quota exceeded. Please try again later."
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"An unexpected error occurred while generating the story."
+        )
 
     return {
         "story": story
