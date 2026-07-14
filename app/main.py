@@ -13,13 +13,12 @@ app = FastAPI(
 )
 
 # Build the list of allowed CORS origins.
-# In production, FRONTEND_URL should be set to your Vercel domain (e.g., https://your-app.vercel.app).
-# A wildcard ("*") is used as a fallback for local development.
-allowed_origins = (
-    ["*"]
-    if settings.FRONTEND_URL == "*"
-    else [settings.FRONTEND_URL, "http://localhost:5173", "http://127.0.0.1:5173"]
-)
+# You can now put multiple URLs in FRONTEND_URL separated by commas.
+if settings.FRONTEND_URL == "*":
+    allowed_origins = ["*"]
+else:
+    allowed_origins = [url.strip() for url in settings.FRONTEND_URL.split(",") if url.strip()]
+    allowed_origins.extend(["http://localhost:5173", "http://127.0.0.1:5173"])
 
 app.add_middleware(
     CORSMiddleware,
