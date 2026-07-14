@@ -1,5 +1,4 @@
 from fastapi import APIRouter, HTTPException
-from google.genai import errors as genai_errors
 
 from app.schemas.character import CharacterCreate
 from app.services.character_service import (
@@ -66,20 +65,10 @@ def generate_story_route(payload: StoryRequest):
             name=character["name"],
             details=character["details"]
         )
-    except genai_errors.ServerError as e:
-        raise HTTPException(
-            status_code=503,
-            detail="The AI model is currently under high demand. Please try again in a moment."
-        )
-    except genai_errors.ClientError as e:
-        raise HTTPException(
-            status_code=429,
-            detail="API quota exceeded. Please try again later."
-        )
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=f"An unexpected error occurred while generating the story."
+            detail=f"Both primary and fallback AI models failed. Please try again later. Error: {e}"
         )
 
     return {

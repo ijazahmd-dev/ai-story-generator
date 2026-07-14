@@ -12,6 +12,7 @@ function App() {
   const [name, setName] = useState('');
   const [details, setDetails] = useState('');
   const [isCreating, setIsCreating] = useState(false);
+  const [notification, setNotification] = useState('');
   
   // Story State
   const [story, setStory] = useState('');
@@ -45,6 +46,9 @@ function App() {
       setName('');
       setDetails('');
       fetchCharacters(); // Refresh list
+      
+      setNotification('Character added successfully! You can now generate a story with this character.');
+      setTimeout(() => setNotification(''), 5000);
     } catch (error) {
       console.error("Error creating character:", error);
       alert("Failed to create character");
@@ -108,6 +112,7 @@ function App() {
             <button type="submit" className="btn" disabled={isCreating}>
               {isCreating ? <div className="loading-spinner"></div> : "Create"}
             </button>
+            {notification && <div className="notification-toast">{notification}</div>}
           </form>
         </div>
       </section>
