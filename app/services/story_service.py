@@ -47,10 +47,10 @@ def generate_story(name: str, details: str) -> str:
     except Exception as e:
         logger.warning(f"Gemini API failed with error: {e}. Falling back to Groq.")
 
-    # ATTEMPT 2: Groq Fallback (llama-3.3-70b-versatile)
+    # ATTEMPT 2: Groq Fallback (openai/gpt-oss-20b)
     try:
         completion = groq_client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-20b",
             messages=[
                 {
                     "role": "user",
